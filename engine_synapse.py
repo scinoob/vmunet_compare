@@ -4,9 +4,6 @@ from tqdm import tqdm
 from torch.cuda.amp import autocast as autocast
 import torch
 
-from sklearn.metrics import confusion_matrix
-
-from scipy.ndimage.morphology import binary_fill_holes, binary_opening
 
 from utils import test_single_volume
 

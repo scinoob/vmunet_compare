@@ -125,11 +125,11 @@ def test_one_epoch(test_loader,
             loss = criterion(out, msk)
 
             loss_list.append(loss.item())
-            msk = msk.squeeze(1).cpu().detach().numpy()
+            msk = msk.squeeze(1).detach().cpu().numpy()
             gts.append(msk)
             if type(out) is tuple:
                 out = out[0]
-            out = out.squeeze(1).cpu().detach().numpy()
+            out = out.squeeze(1).detach().cpu().numpy()
             preds.append(out) 
             if i % config.save_interval == 0:
                 save_imgs(img, msk, out, i, config.work_dir + 'outputs/', config.datasets, config.threshold, test_data_name=test_data_name)
@@ -144,7 +144,8 @@ def test_one_epoch(test_loader,
         TN, FP, FN, TP = confusion[0,0], confusion[0,1], confusion[1,0], confusion[1,1] 
 
         accuracy = float(TN + TP) / float(np.sum(confusion)) if float(np.sum(confusion)) != 0 else 0
-        sensitivity = float(TP) / float(TP + FN) if float(TP + FN) != 0 else 0
+        sensitivity = float(TP) / float(TP + FN) if float(TP + FN) != 0 else 0 # precision
+        recall = float(TP) / float(TP + FN) if float(TP + FN) != 0 else 0  # recall
         specificity = float(TN) / float(TN + FP) if float(TN + FP) != 0 else 0
         f1_or_dsc = float(2 * TP) / float(2 * TP + FP + FN) if float(2 * TP + FP + FN) != 0 else 0
         miou = float(TP) / float(TP + FP + FN) if float(TP + FP + FN) != 0 else 0

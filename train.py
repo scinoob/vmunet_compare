@@ -1,12 +1,9 @@
-import torch
 from torch.utils.data import DataLoader
-import timm
 from datasets.dataset import NPY_datasets
 from tensorboardX import SummaryWriter
 from models.vmunet.vmunet import VMUNet
 
 from engine import *
-import os
 import sys
 
 from utils import *
@@ -53,7 +50,7 @@ def main(config):
     print('#----------Preparing dataset----------#')
     train_dataset = NPY_datasets(config.data_path, config, train=True)
     train_loader = DataLoader(train_dataset,
-                                batch_size=config.batch_size, 
+                                batch_size=config.batch_size,
                                 shuffle=True,
                                 pin_memory=True,
                                 num_workers=config.num_workers)
@@ -61,7 +58,7 @@ def main(config):
     val_loader = DataLoader(val_dataset,
                                 batch_size=1,
                                 shuffle=False,
-                                pin_memory=True, 
+                                pin_memory=True,
                                 num_workers=config.num_workers,
                                 drop_last=True)
 
@@ -69,7 +66,7 @@ def main(config):
 
 
 
-    print('#----------Prepareing Model----------#')
+    print('#----------Preparing Model----------#')
     model_cfg = config.model_config
     if config.network == 'vmunet':
         model = VMUNet(
@@ -81,7 +78,7 @@ def main(config):
             load_ckpt_path=model_cfg['load_ckpt_path'],
         )
         model.load_from()
-        
+
     else: raise Exception('network in not right!')
     model = model.cuda()
 
@@ -181,7 +178,7 @@ def main(config):
                 'model_state_dict': model.state_dict(),
                 'optimizer_state_dict': optimizer.state_dict(),
                 'scheduler_state_dict': scheduler.state_dict(),
-            }, os.path.join(checkpoint_dir, 'latest.pth')) 
+            }, os.path.join(checkpoint_dir, 'latest.pth'))
 
     if os.path.exists(os.path.join(checkpoint_dir, 'best.pth')):
         print('#----------Testing----------#')
@@ -197,7 +194,7 @@ def main(config):
         os.rename(
             os.path.join(checkpoint_dir, 'best.pth'),
             os.path.join(checkpoint_dir, f'best-epoch{min_epoch}-loss{min_loss:.4f}.pth')
-        )      
+        )
 
 
 if __name__ == '__main__':
